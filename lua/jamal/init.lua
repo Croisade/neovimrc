@@ -1,6 +1,7 @@
 require("jamal.set")
 require("jamal.remap")
 require("jamal.lazy_init")
+require("jamal.cp")
 
 local augroup = vim.api.nvim_create_augroup
 local JamalGroup = augroup("Jamal", {})

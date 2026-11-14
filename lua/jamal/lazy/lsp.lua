@@ -34,11 +34,28 @@ return {
             cmp_lsp.default_capabilities())
 
         require("fidget").setup({})
+
+        -- C++ (competitive programming). Project settings live in E:\projects\cp\.clangd.
+        -- Uses vim.lsp.config because mason-lspconfig v2 ignores the `handlers` table below:
+        -- it auto-enables installed servers with whatever vim.lsp.config holds.
+        vim.lsp.config("clangd", {
+            capabilities = capabilities,
+            cmd = {
+                "clangd",
+                -- Ask MSYS2's g++ for its header paths, so <bits/stdc++.h> resolves.
+                "--query-driver=E:/msys64/mingw64/bin/g++.exe",
+                "--clang-tidy",               -- extra bug checks, configured in .clangd
+                "--header-insertion=never",   -- don't add #include lines for you
+                "--completion-style=detailed",
+            },
+        })
+
         require("mason").setup()
         require("mason-lspconfig").setup({
             ensure_installed = {
                 "lua_ls",
                 "ts_ls",
+                "clangd",
             },
             handlers = {
                 function(server_name) -- default handler (optional)
