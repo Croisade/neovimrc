@@ -24,6 +24,7 @@ return {
                 javascriptreact = { "prettier", "eslint_d" },
                 json = { "prettier" },
                 markdown = { "prettier" },
+                python = { "ruff_format" },
                 -- c/cpp: no entry on purpose; lsp_fallback uses clangd, which reads .clang-format
             },
         })

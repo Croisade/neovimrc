@@ -50,12 +50,17 @@ return {
             },
         })
 
+        -- Apply nvim-cmp capabilities to every server (mason-lspconfig v2 ignores `handlers`).
+        vim.lsp.config("*", { capabilities = capabilities })
+
         require("mason").setup()
         require("mason-lspconfig").setup({
             ensure_installed = {
                 "lua_ls",
                 "ts_ls",
                 "clangd",
+                "pyright", -- Python: types, go-to-definition, completion
+                "ruff",    -- Python: lint + format (conform uses it for ruff_format)
             },
             handlers = {
                 function(server_name) -- default handler (optional)
