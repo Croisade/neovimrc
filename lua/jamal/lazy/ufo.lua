@@ -6,6 +6,24 @@ return {
     },
     event = "BufReadPost",
     config = function()
+        -- ufo only takes two providers, so with { "lsp", "treesitter" } a treesitter
+        -- failure has nothing behind it and surfaces as UnhandledPromiseRejection.
+        -- This chains lsp -> treesitter -> indent, and indent never fails.
+        local function lsp_ts_indent(bufnr)
+            local ufo = require("ufo")
+            local function fallback_to(provider)
+                return function(err)
+                    if type(err) == "string" and err:match("UfoFallbackException") then
+                        return ufo.getFolds(bufnr, provider)
+                    end
+                    return require("promise").reject(err)
+                end
+            end
+            return ufo.getFolds(bufnr, "lsp")
+                :catch(fallback_to("treesitter"))
+                :catch(fallback_to("indent"))
+        end
+
         require("ufo").setup({
             provider_selector = function(bufnr, filetype, buftype)
                 -- Special/scratch buffers (e.g. harpoon's quick-menu popup, nofile,
@@ -19,15 +37,8 @@ return {
                 if filetype == "html" then
                     return { "indent" } -- skip TS for some filetypes if you want
                 end
-                -- Only offer treesitter as the fallback if a parser is actually
-                -- available for this buffer (e.g. gitcommit has none). Otherwise
-                -- ufo's treesitter provider itself throws UfoFallbackException with
-                -- nothing left to catch it, surfacing as an unhandled rejection.
-                if not pcall(vim.treesitter.get_parser, bufnr) then
-                    return { "lsp", "indent" }
-                end
                 -- Priority: LSP -> Treesitter -> indent
-                return { "lsp", "treesitter" }
+                return lsp_ts_indent
             end,
         })
     end,
